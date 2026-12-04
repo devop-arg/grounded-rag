@@ -63,3 +63,12 @@ def test_choose_falls_back_when_one_signal_is_degenerate() -> None:
     signal, chosen = choose(table)
     assert signal == "vector_cosine"
     assert chosen["threshold"] == 0.5
+
+
+def test_choose_honours_the_max_lost_budget_of_the_sweep() -> None:
+    table = {signal: sweep(rows(signal), signal, max_lost=0)[1] for signal in ("vector_cosine", "rrf")}
+    signal, chosen = choose(table, max_lost=0)
+    assert chosen["answerable_lost"] == 0
+    assert chosen == sweep(rows(signal), signal, max_lost=0)[0]
+    # The default budget (2) would pick a threshold that loses answerable questions.
+    assert choose(table)[1]["answerable_lost"] > 0
