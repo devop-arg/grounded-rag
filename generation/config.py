@@ -38,10 +38,12 @@ from dataclasses import dataclass, fields
 from pathlib import Path
 from typing import Any, Mapping
 
+from retrieval.instance import DATA_DIR, ROOT as INSTANCE_ROOT
+
 ENV_FILE = Path("~/.config/grounded-rag/env").expanduser()
-REPO_ROOT = Path(__file__).resolve().parent.parent
-#: Per-checkout overrides: git-ignored, same format as :data:`ENV_FILE`.
-LOCAL_ENV_FILE = REPO_ROOT / ".env.local"
+#: Per-checkout overrides: git-ignored, same format as :data:`ENV_FILE`.  With
+#: ``GROUNDED_RAG_INSTANCE_DIR`` set, the instance's own ``.env.local``.
+LOCAL_ENV_FILE = INSTANCE_ROOT / ".env.local"
 PREFIX = "GROUNDED_RAG_"
 MASK = "***"
 
@@ -62,7 +64,7 @@ DEFAULT_EMBED_DIMS = 0
 DEFAULT_RERANK_PRICE_PER_SEARCH = 0.0
 DEFAULT_TRANSLATE_PRICE_INPUT_PER_M = 0.0
 DEFAULT_TRANSLATE_PRICE_OUTPUT_PER_M = 0.0
-USAGE_DB = REPO_ROOT / "data" / "usage.sqlite"
+USAGE_DB = DATA_DIR / "usage.sqlite"
 
 
 class ConfigError(ValueError):

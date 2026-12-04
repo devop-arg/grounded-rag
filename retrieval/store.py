@@ -21,7 +21,8 @@ from typing import Iterable, Protocol, Sequence
 
 import numpy as np
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+from .instance import DATA_DIR
+
 INDEX_PATH = DATA_DIR / "index.sqlite"
 VECTORS_PATH = DATA_DIR / "vectors.npy"
 VECTOR_IDS_PATH = DATA_DIR / "vector_ids.json"
@@ -201,6 +202,10 @@ class SqliteNumpyStore:
             return
         self._vectors = np.load(self.vectors_path).astype(np.float32, copy=False)
         self._vector_ids = json.loads(self.vector_ids_path.read_text())
+
+    def has_vectors(self) -> bool:
+        """True when this index has local vectors (an instance may only have remote ones)."""
+        return self.vectors_path.exists() and self.vector_ids_path.exists()
 
     @property
     def size(self) -> int:

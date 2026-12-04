@@ -305,6 +305,7 @@ report or quoted in an error.
 | `GROUNDED_RAG_RATE_PER_IP` | sliding-window limit per hashed IP (default `10/hour`) |
 | `GROUNDED_RAG_IP_SALT` | salt mixed into `sha256(salt + ip)`; an empty salt means a random per-process one, never printed or logged |
 | `GROUNDED_RAG_PORT` | API port (`127.0.0.1` only, default `8790`) |
+| `GROUNDED_RAG_INSTANCE_DIR` | serve another corpus kept in that directory (see below); read from the environment only, before the process starts |
 
 The cost of an answer is `prompt_tokens × input / 1e6 + completion_tokens ×
 output / 1e6`, accumulated per UTC month (`YYYY-MM`). Before calling the model
@@ -314,6 +315,30 @@ month, the spending and the cap (never a key, a salt or a client IP).
 
 `GROUNDED_RAG_LLM_FAKE=mock` (test only) swaps the client for the deterministic
 offline model used by `eval --generate --mock` and by the app smoke test.
+
+## Another corpus
+
+The same code can serve a different corpus. `GROUNDED_RAG_INSTANCE_DIR` points
+at a directory laid out like this repository; with it set, every path the
+process reads or writes moves there, and nothing in the repository changes:
+
+| In the instance directory | Holds |
+| --- | --- |
+| `data/` | `index.sqlite`, `chunks.jsonl`, the vector files, `usage.sqlite` |
+| `eval/questions.jsonl`, `eval/reports/` | the question set and the reports |
+| `generation/threshold*.json` | the calibrated abstention thresholds |
+| `.env.local` | the settings of that instance (it replaces the repository's) |
+| `web/` (optional) | its own page; without it the repository's page is served |
+| `corpus.json` (optional) | `{"description": "...", "source_language": "..."}` for the system prompt |
+
+The embedding model files stay in `data/models` of the repository. The index is
+built by the instance (`SqliteNumpyStore.build` over its own chunks) and
+`python -m ingest`, which builds the PostgreSQL index, refuses to run while the
+variable is set. An index with no local vectors (indexed only with a remote
+embedding model, see above) never loads the local model: when the remote call
+fails the search is lexical only. Without the variable, or with it empty,
+nothing changes: the PostgreSQL corpus, its prompt and its numbers stay exactly
+as documented above.
 
 ## License
 

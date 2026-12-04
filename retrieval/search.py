@@ -100,6 +100,17 @@ def snippet(text: str, limit: int = SNIPPET_CHARS) -> str:
     return text if len(text) <= limit else text[:limit].rstrip() + "…"
 
 
+def has_local_vectors(store: Store) -> bool:
+    """Whether ``store`` has local vectors; a store that cannot tell is assumed to.
+
+    An instance indexed only with a remote embedding model has none: its vector
+    signal then comes from the remote index alone, and when that fails the
+    search is lexical only, without loading the local model for nothing.
+    """
+    check = getattr(store, "has_vectors", None)
+    return bool(check()) if callable(check) else True
+
+
 def _local_embedder(embedder: Embedder | None) -> Embedder:
     """The injected embedder, or the process-wide one (loaded on first use only)."""
     return embedder if embedder is not None else get_embedder()
@@ -245,6 +256,11 @@ def _vector_candidates(
                 return hits
         elif stats is not None:
             stats.fallbacks += 1
+    if not has_local_vectors(store):
+        if info is not None:
+            info["embedding"] = "none"
+            info["vector_cosine"] = 0.0
+        return []
     hits = store.vector(_local_embedder(embedder).encode_query(query), candidates)
     if info is not None:
         info["embedding"] = "local"

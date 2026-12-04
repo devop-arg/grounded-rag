@@ -30,7 +30,7 @@ from generation.config import Config, LLMNotConfigured, load_config
 from generation.generate import Thresholds, answer_question, load_thresholds
 from generation.llm import LLMError, build_llm
 from retrieval.remote import RemoteRetrieval, RemoteStats, build_remote
-from retrieval.search import get_embedder, get_store, hybrid_search
+from retrieval.search import get_embedder, get_store, has_local_vectors, hybrid_search
 
 from .limits import RateLimiter
 from .metrics import WEB_DIR, build_metrics
@@ -102,7 +102,12 @@ def create_app(
             app.state.store = get_store()
         # With a remote embedding index the local model stays unloaded: it is
         # only built if a remote call fails and the local vectors are needed.
-        if app.state.embedder is None and not _remote_vectors(app.state.remote):
+        # An index without local vectors never needs it.
+        if (
+            app.state.embedder is None
+            and not _remote_vectors(app.state.remote)
+            and has_local_vectors(app.state.store)
+        ):
             app.state.embedder = get_embedder()
         yield
 

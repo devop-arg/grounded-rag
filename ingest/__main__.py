@@ -14,6 +14,8 @@ import sys
 import time
 from pathlib import Path
 
+from retrieval import instance
+
 from .chunk import page_chunks
 from .download import ensure_docs
 from .parse import parse_html
@@ -218,6 +220,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int, default=None, help="only process the first N pages (for tests)")
     parser.add_argument("--refresh", action="store_true", help="re-fetch cached docs pages from the site")
     args = parser.parse_args(argv)
+    if instance.instance_dir() is not None:
+        # This pipeline builds the PostgreSQL index of the repository; an
+        # instance brings its own index (see retrieval.instance).
+        print(f"ERROR: {instance.ENV_VAR} is set: ingest only builds this repository's index", flush=True)
+        return 2
 
     if args.reuse_vectors:
         if args.skip_embed:
