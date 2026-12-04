@@ -122,12 +122,16 @@ def sweep(rows: list[dict], signal: str, max_lost: int = DEFAULT_MAX_LOST) -> tu
     return best, table
 
 
-def choose(table: dict[str, list[dict]]) -> tuple[str, dict]:
-    """Signal that separates best: most unanswerable abstained, fewer losses."""
+def choose(table: dict[str, list[dict]], max_lost: int = DEFAULT_MAX_LOST) -> tuple[str, dict]:
+    """Signal that separates best: most unanswerable abstained, fewer losses.
+
+    ``max_lost`` is the same budget :func:`sweep` was given, so the chosen row is
+    always one of the rows the summary reports.
+    """
     best_signal = None
     best_row = None
     for signal in SIGNAL_NAMES:
-        feasible = [row for row in table.get(signal, []) if row["answerable_lost"] <= DEFAULT_MAX_LOST]
+        feasible = [row for row in table.get(signal, []) if row["answerable_lost"] <= max_lost]
         if not feasible:
             continue
         row = max(feasible, key=lambda entry: (entry["unanswerable_abstained"], entry["threshold"]))
@@ -205,7 +209,7 @@ def main(argv: list[str] | None = None) -> int:
         best[signal] = best_row
         print_table(table[signal], signal, best_row)
 
-    signal, chosen = choose(table)
+    signal, chosen = choose(table, args.max_lost)
     print("summary")
     for name in SIGNAL_NAMES:
         row = best[name]
