@@ -17,11 +17,12 @@ import sys
 import time
 from pathlib import Path
 
+from retrieval import instance
 from retrieval.lang import detect_lang
 from retrieval.search import DEFAULT_POLICY, POLICIES, get_embedder, get_store, hybrid_search
 from retrieval.store import iter_chunks
 
-QUESTIONS_PATH = Path(__file__).resolve().parent / "questions.jsonl"
+QUESTIONS_PATH = instance.EVAL_DIR / "questions.jsonl"
 RECALL_K = 5
 MRR_K = 8
 

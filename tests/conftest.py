@@ -2,9 +2,15 @@
 
 from __future__ import annotations
 
-import pytest
+import os
 
-import generation.config as config_module
+# The paths of every module are resolved at import: the suite always runs
+# against this repository, never against an instance set in the shell.
+os.environ.pop("GROUNDED_RAG_INSTANCE_DIR", None)
+
+import pytest  # noqa: E402
+
+import generation.config as config_module  # noqa: E402
 
 
 @pytest.fixture(autouse=True)

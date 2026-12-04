@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
+from retrieval import instance
 from retrieval.lang import detect_lang
 from retrieval.remote import (
     RemoteEmbeddings,
@@ -33,7 +34,7 @@ from retrieval.remote import (
 from retrieval.search import hybrid_search
 from retrieval.store import VectorIndex, vector_ids_path_for, vectors_path_for
 
-REPORTS_DIR = Path(__file__).resolve().parent / "reports"
+REPORTS_DIR = instance.REPORTS_DIR
 RECALL_K = 5
 MRR_K = 8
 BASE_NAME = "local base"

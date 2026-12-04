@@ -33,17 +33,17 @@ import json
 from pathlib import Path
 
 from eval.__main__ import summarize as summarize_retrieval
+from retrieval import instance
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-REPORTS_DIR = REPO_ROOT / "eval" / "reports"
+REPORTS_DIR = instance.REPORTS_DIR
 RETRIEVAL_REPORT = "retrieval.json"
 COMPARE_REMOTE_SUFFIX = "-compare-remote.json"
-THRESHOLD_PATH = REPO_ROOT / "generation" / "threshold.json"
-REMOTE_THRESHOLD_PATH = REPO_ROOT / "generation" / "threshold-remote.json"
+THRESHOLD_PATH = instance.GENERATION_DIR / "threshold.json"
+REMOTE_THRESHOLD_PATH = instance.GENERATION_DIR / "threshold-remote.json"
 MOCK_SUFFIX = "-generate-mock.json"
 REAL_SUFFIX = "-generate.json"
 REMOTE_REAL_SUFFIX = "-generate-remote.json"
-WEB_DIR = REPO_ROOT / "web"
+WEB_DIR = instance.WEB_DIR
 
 
 def _read_json(path: Path) -> dict | None:

@@ -17,8 +17,9 @@ from pathlib import Path
 from generation.config import Config
 from generation.generate import Thresholds, answer_question, load_thresholds
 from generation.llm import ChatModel
+from retrieval import instance
 
-REPORTS_DIR = Path(__file__).resolve().parent / "reports"
+REPORTS_DIR = instance.REPORTS_DIR
 K = 8
 #: Suffix of a generation report whose retrieval used remote parts.
 REMOTE_SUFFIX = "-remote"

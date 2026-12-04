@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
+from retrieval.instance import GENERATION_DIR
 from retrieval.lang import detect_lang
 from retrieval.search import hybrid_search
 
@@ -24,9 +25,9 @@ from .validate import new_stats, parse_model_output, validate_answer
 DEFAULT_K = 8
 MAX_SOURCE_WORDS = 1200
 SIGNAL_NAMES = ("vector_cosine", "rrf")
-THRESHOLD_PATH = Path(__file__).with_name("threshold.json")
+THRESHOLD_PATH = GENERATION_DIR / "threshold.json"
 #: Threshold of the remote vector index, calibrated on its own cosine scale.
-REMOTE_THRESHOLD_PATH = Path(__file__).with_name("threshold-remote.json")
+REMOTE_THRESHOLD_PATH = GENERATION_DIR / "threshold-remote.json"
 
 #: ``reason`` values of an abstention.
 REASONS = ("threshold", "no_sources", "model", "validation", "generation_disabled")
